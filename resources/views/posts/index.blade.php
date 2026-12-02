@@ -1,11 +1,10 @@
 @extends('layouts.app')
 
-@section('title', 'Список постов')
+@section('title', 'Блог')
 
 @section('content')
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
-        <h2 style="margin: 0;">Публикации</h2>
-        <a href="{{ route('posts.create') }}" class="btn" style="background: #27ae60; text-decoration: none;">+ Добавить пост</a>
+        <h2 style="margin: 0;">Публикации блога</h2>
     </div>
 
     @if(session('success'))
@@ -15,8 +14,7 @@
     <div style="background: #f1f2f6; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
         <strong>Фильтры:</strong>
         <div style="margin-top: 8px; display: flex; gap: 10px; flex-wrap: wrap;">
-            <a href="{{ route('posts.index') }}" style="padding: 5px 10px; background: #dfe4ea; text-decoration: none; border-radius: 4px; color: #333;">Все</a>
-            <a href="{{ route('posts.index', ['scope' => 'published']) }}" style="padding: 5px 10px; background: #2ed573; color: white; text-decoration: none; border-radius: 4px;">Только опубликованные</a>
+            <a href="{{ route('posts.index') }}" style="padding: 5px 10px; background: #dfe4ea; text-decoration: none; border-radius: 4px; color: #333;">Все опубликованные</a>
             <a href="{{ route('posts.index', ['scope' => 'popular']) }}" style="padding: 5px 10px; background: #ff4757; color: white; text-decoration: none; border-radius: 4px;">Популярные</a>
             <span style="border-left: 2px solid #ccc; margin: 0 5px;"></span>
             @foreach($categories as $category)
@@ -26,72 +24,42 @@
     </div>
 
     @if($posts->isEmpty())
-        <p>Постов не найдено.</p>
+        <p>Постов пока нет.</p>
     @else
-        <div class="table-responsive">
-            <table>
-                <thead>
-                    <tr>
-                        <th style="width: 40px;">ID</th>
-                        <th>Заголовок</th>
-                        <th>Категория</th>
-                        <th>Теги</th>
-                        <th>Автор</th>
-                        <th style="text-align: center;">Просмотры</th>
-                        <th style="text-align: center;">Комментарии</th>
-                        <th>Статус</th>
-                        <th style="min-width: 140px;">Действия</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($posts as $post)
-                        <tr>
-                            <td>{{ $post->id }}</td>
-                            <td>
-                                <a href="{{ route('posts.show', $post->id) }}" style="font-weight: bold; color: #2980b9; text-decoration: none;">
-                                    {{ $post->title }}
-                                </a>
-                            </td>
-                            <td>
-                                @if($post->category)
-                                    <span style="background: #e8f4fd; color: #1e88e5; padding: 3px 8px; border-radius: 12px; font-size: 12px; white-space: nowrap;">
-                                        {{ $post->category->name }}
-                                    </span>
-                                @else
-                                    <span style="color: #999;">—</span>
-                                @endif
-                            </td>
-                            <td>
-                                <div style="display: flex; gap: 4px; flex-wrap: wrap;">
-                                    @forelse($post->tags as $tag)
-                                        <span style="background: #eee; padding: 2px 6px; border-radius: 4px; font-size: 11px; white-space: nowrap;">#{{ $tag->name }}</span>
-                                    @empty
-                                        <span style="color: #aaa;">—</span>
-                                    @endforelse
-                                </div>
-                            </td>
-                            <td style="white-space: nowrap;">{{ $post->user?->name ?? '—' }}</td>
-                            <td style="text-align: center;">{{ $post->views_count }}</td>
-                            <td style="text-align: center;">{{ $post->comments_count }}</td>
-                            <td style="white-space: nowrap;">
-                                @if($post->is_published)
-                                    <span style="color: green; font-weight: bold;">Опубликован</span>
-                                @else
-                                    <span style="color: #e67e22;">Черновик</span>
-                                @endif
-                            </td>
-                            <td style="white-space: nowrap;">
-                                <a href="{{ route('posts.edit', $post->id) }}" style="color: #f39c12; margin-right: 8px; text-decoration: none;">Изменить</a>
-                                <form action="{{ route('posts.destroy', $post->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Удалить пост?');">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" style="background: none; border: none; color: #e74c3c; cursor: pointer; padding: 0;">Удалить</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
+        <div style="display: flex; flex-direction: column; gap: 20px;">
+            @foreach($posts as $post)
+                <div style="border: 1px solid #e1e2e6; border-radius: 6px; padding: 20px; background: #fff;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                        <h3 style="margin: 0 0 10px 0;">
+                            <a href="{{ route('posts.show', $post->id) }}" style="color: #2980b9; text-decoration: none;">
+                                {{ $post->title }}
+                            </a>
+                        </h3>
+                        @if($post->category)
+                            <span style="background: #e8f4fd; color: #1e88e5; padding: 3px 8px; border-radius: 12px; font-size: 12px;">
+                                {{ $post->category->name }}
+                            </span>
+                        @endif
+                    </div>
+
+                    <p style="color: #555; line-height: 1.5; margin: 10px 0;">
+                        {{ Str::limit($post->content, 180) }}
+                    </p>
+
+                    <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: #7f8c8d; margin-top: 15px; border-top: 1px solid #f1f2f6; padding-top: 10px;">
+                        <div>
+                            Автор: <strong>{{ $post->user?->name ?? 'Автор' }}</strong> • 
+                            Просмотров: <strong>{{ $post->views_count }}</strong> • 
+                            Комментариев: <strong>{{ $post->approved_comments_count ?? $post->comments_count }}</strong>
+                        </div>
+                        <div>
+                            @foreach($post->tags as $tag)
+                                <span style="background: #f1f2f6; padding: 2px 6px; border-radius: 4px; font-size: 11px;">#{{ $tag->name }}</span>
+                            @endforeach
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
     @endif
 @endsection

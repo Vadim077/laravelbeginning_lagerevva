@@ -20,6 +20,7 @@ class Post extends Model
         'title',
         'content',
         'is_published',
+        'published_at',
         'views_count',
     ];
 
@@ -27,6 +28,7 @@ class Post extends Model
     {
         return [
             'is_published' => 'boolean',
+            'published_at' => 'datetime',
             'views_count' => 'integer',
         ];
     }
@@ -49,6 +51,12 @@ class Post extends Model
     public function comments(): MorphMany
     {
         return $this->morphMany(Comment::class, 'commentable');
+    }
+
+    // Связь только с одобренными комментариями
+    public function approvedComments(): MorphMany
+    {
+        return $this->morphMany(Comment::class, 'commentable')->where('is_approved', true);
     }
 
     public function scopePublished(Builder $query): void

@@ -13,10 +13,19 @@ class Comment extends Model
 
     protected $fillable = [
         'user_id',
+        'author_name',
         'body',
+        'is_approved',
         'commentable_id',
         'commentable_type',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_approved' => 'boolean',
+        ];
+    }
 
     public function user(): BelongsTo
     {
@@ -26,5 +35,18 @@ class Comment extends Model
     public function commentable(): MorphTo
     {
         return $this->morphTo();
+    }
+
+    public function getAuthorDisplayAttribute(): string
+    {
+        if (!empty($this->author_name)) {
+            return $this->author_name;
+        }
+
+        if ($this->user) {
+            return $this->user->name;
+        }
+
+        return 'Гость';
     }
 }
